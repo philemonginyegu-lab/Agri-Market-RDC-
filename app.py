@@ -141,7 +141,7 @@ if producteurs:
             placeholder=""
         )
 
-        quantite = st.number_input(
+        quantité = st.number_input(
             "Quantité disponible",
             min_value=1,
             value=20,
@@ -150,7 +150,7 @@ if producteurs:
 
         unite = st.selectbox(
             "Unité",
-            ["sac", "kg", "tonne", "pièce", "tas"]
+            ["sacs", "kg", "tonnes", "pièces", "tas"]
         )
 
         prix = st.number_input(
