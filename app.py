@@ -173,7 +173,7 @@ if producteurs:
             try:
                 supabase.table("Produits").insert({
                     "nom_produit": nom_produit.strip(),
-                    "quantite": int(quantite),
+                    "quantité": int(quantité),
                     "unite": unite,
                     "prix": int(prix),
                     "ville": choix_producteur["ville"],
