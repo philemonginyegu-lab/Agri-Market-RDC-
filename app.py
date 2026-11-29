@@ -109,7 +109,7 @@ st.header("📦 Enregistrer un produit")
 
 try:
     producteurs = (
-        supabase.table("producteurs")
+        supabase.table("Producteurs")
         .select(
             "id_producteur, nom_producteur, ville, contact"
         )
@@ -138,7 +138,7 @@ if producteurs:
 
         nom_produit = st.text_input(
             "Nom du produit",
-            placeholder="Ex. : Haricots blancs"
+            placeholder=""
         )
 
         quantite = st.number_input(
@@ -171,7 +171,7 @@ if producteurs:
 
         else:
             try:
-                supabase.table("produits").insert({
+                supabase.table("Produits").insert({
                     "nom_produit": nom_produit.strip(),
                     "quantite": int(quantite),
                     "unite": unite,
