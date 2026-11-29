@@ -144,7 +144,7 @@ if producteurs:
         quantité = st.number_input(
             "Quantité disponible",
             min_value=1,
-            value=20,
+            value= ,
             step=1
         )
 
