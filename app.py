@@ -82,31 +82,23 @@ if enregistrer_producteur:
         else ville_producteur
     )
 
-    if (
-        not nom_producteur.strip()
-        or not contact_producteur.strip()
-        or not ville
-    ):
-        st.warning(
-            "Remplissez le nom, la ville et le contact."
-        )
+    if not nom_producteur.strip() or not contact_producteur.strip() or not ville:
+        st.warning("Remplissez le nom, la ville et le contact.")
 
     else:
         try:
-            supabase.table("id_producteur").insert({
+            supabase.table("producteurs").insert({
                 "nom_producteur": nom_producteur.strip(),
                 "ville": ville,
                 "contact": contact_producteur.strip()
             }).execute()
 
-            st.success(
-                "Producteur enregistré avec succès !"
-            )
+            st.success("Producteur enregistré avec succès !")
+            st.rerun()
 
         except Exception as e:
             st.error("ÉCHEC DE L'ENREGISTREMENT")
             st.exception(e)
-
 
 # ==================================================
 # 2. ENREGISTRER UN PRODUIT
@@ -117,9 +109,9 @@ st.header("📦 Enregistrer un produit")
 
 try:
     producteurs = (
-        supabase.table("Producteurs")
+        supabase.table("producteurs")
         .select(
-            "id_producteurs, nom_producteur, ville, contact"
+            "id_producteur, nom_producteur, ville, contact"
         )
         .order("nom_producteur")
         .execute()
@@ -130,7 +122,6 @@ except Exception as e:
     producteurs = []
     st.error("Impossible de charger les producteurs.")
     st.caption(str(e))
-
 
 if producteurs:
 
@@ -180,33 +171,32 @@ if producteurs:
 
         else:
             try:
-                supabase.table("Produits").insert({
+                supabase.table("produits").insert({
                     "nom_produit": nom_produit.strip(),
                     "quantite": int(quantite),
                     "unite": unite,
                     "prix": int(prix),
                     "ville": choix_producteur["ville"],
-                    "id_producteur": choix_producteur[
-                        "id_producteurs"
-                    ]
+                    "id_producteur": choix_producteur["id_producteur"]
                 }).execute()
 
                 st.success(
-                    "Produit enregistré avec succès !"
+                    "Produit enregistré et associé au producteur avec succès !"
                 )
+
+                st.rerun()
 
             except Exception as e:
                 st.error(
                     "Erreur lors de l'enregistrement du produit."
                 )
-                st.caption(str(e))
+                st.exception(e)
 
 else:
     st.info(
         "Enregistrez d'abord un producteur pour pouvoir "
         "associer ses produits à son identifiant."
     )
-
 
 # ==================================================
 # 3. RECHERCHER LES PRODUITS
@@ -245,19 +235,16 @@ with st.form("form_recherche"):
             key="autre_recherche"
         )
 
-    rechercher = st.form_submit_button(
-        "🔎 Rechercher"
-    )
-
+    rechercher = st.form_submit_button("🔎 Rechercher")
 
 if rechercher:
 
     try:
         requete = (
-            supabase.table("Produits")
+            supabase.table("produits")
             .select(
-                "*, Producteurs!inner("
-                "id_producteurs, nom_producteur, contact, ville)"
+                "*, producteurs!inner("
+                "id_producteur, nom_producteur, contact, ville)"
             )
         )
 
@@ -274,10 +261,7 @@ if rechercher:
         )
 
         if ville_finale != "Toutes les villes":
-            requete = requete.eq(
-                "ville",
-                ville_finale
-            )
+            requete = requete.eq("ville", ville_finale)
 
         resultats = requete.execute().data
 
@@ -289,18 +273,13 @@ if rechercher:
 
             for produit in resultats:
 
-                producteur = produit.get(
-                    "Producteurs"
-                ) or {}
+                producteur = produit.get("producteurs") or {}
 
                 with st.container(border=True):
 
                     st.subheader(
                         "🌾 " + str(
-                            produit.get(
-                                "nom_produit",
-                                "Produit"
-                            )
+                            produit.get("nom_produit", "Produit")
                         )
                     )
 
@@ -315,11 +294,11 @@ if rechercher:
                         f'{produit.get("unite", "")}'
                     )
 
-                    prix = produit.get("prix")
+                    prix_produit = produit.get("prix")
 
-                    if prix is not None:
+                    if prix_produit is not None:
                         st.write(
-                            f"💰 Prix unitaire : {prix:,} CDF"
+                            f"💰 Prix unitaire : {prix_produit:,} CDF"
                         )
 
                     st.write(
@@ -366,7 +345,6 @@ if rechercher:
         )
 
         st.caption(str(e))
-
 
 # ==================================================
 # PIED DE PAGE
