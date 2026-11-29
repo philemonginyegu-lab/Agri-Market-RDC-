@@ -87,7 +87,7 @@ if enregistrer_producteur:
 
     else:
         try:
-            supabase.table("producteurs").insert({
+            supabase.table("Producteurs").insert({
                 "nom_producteur": nom_producteur.strip(),
                 "ville": ville,
                 "contact": contact_producteur.strip()
